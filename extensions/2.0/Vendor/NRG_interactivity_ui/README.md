@@ -105,13 +105,12 @@ Hosts **SHOULD** let the player dismiss a timed line early and **MAY** extend du
 
 |                         |                      | |
 |-------------------------|----------------------|-|
-| **Operation**           | `ui/showChoices`     | Ask the player to pick one option |
-| **Configuration**       | `int count`          | Number of options, from 2 to 8. Default 2. |
+| **Operation**           | `ui/showChoices`     | Ask the player to pick one of up to four options |
 | **Input flow sockets**  | `in`                 | Starts the request |
 |                         | `cancel`             | Removes the choices without activating `chosen` or `timeout` |
 | **Input values**        | `int prompt`         | String index of the question, or -1 |
-|                         | `int text0` … `int textN` | String index of each option, where N is `count` - 1 |
-|                         | `bool enabled0` … `bool enabledN` | Whether each option can be picked |
+|                         | `int text0` … `int text3` | String index of each option, or -1 to leave the option out |
+|                         | `bool enabled0` … `bool enabled3` | Whether each option can be picked |
 |                         | `float timeout`      | Seconds allowed. NaN or a non-positive value means no limit. |
 | **Output values**       | `int choice`         | Index of the picked option, or -1 |
 | **Output flow sockets** | `out`                | Activated as soon as the request is accepted |
@@ -119,7 +118,9 @@ Hosts **SHOULD** let the player dismiss a timed line early and **MAY** extend du
 |                         | `timeout`            | Activated when the time runs out |
 |                         | `err`                | Activated if the request cannot be started |
 
-Options **MUST** be presented in index order. A disabled option **MAY** be shown as unavailable or hidden. If every option is disabled, the `err` flow is activated. The `choice` output value is updated before `chosen` is activated and is -1 initially and after a timeout.
+The operation always has four option slots, so every asset declares it with the same value sockets. An option whose text index is -1 is absent: it is not shown and cannot be picked. A text index that is neither -1 nor a valid string index activates the `err` flow.
+
+Options **MUST** be presented in slot order. A disabled option **MAY** be shown as unavailable or hidden. If no option is both present and enabled, the `err` flow is activated. The `choice` output value is the slot number of the picked option; it is updated before `chosen` is activated and is -1 initially and after a timeout.
 
 ### Show a prompt on a node
 
@@ -148,6 +149,7 @@ A runtime that does not support this extension replaces these operations with no
 
 - Arguments for `{n}` placeholders need a value socket design.
 - Rich text: emphasis, pauses, per-word timing for voiced lines.
+- More than four options in one request, for example by paging.
 - Free text entry and numeric entry.
 - A persistent element such as an objective or an inventory list.
 - Plural forms and gendered forms in the string table.
