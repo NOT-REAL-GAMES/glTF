@@ -73,6 +73,10 @@ The initial `value` of a shared value is applied only if the host does not alrea
 |---------------------------------------------------------|--------|-----------|
 | `/extensions/NRG_interactivity_scene/assets.length`     | `int`  | read-only |
 | `/extensions/NRG_interactivity_scene/assets/{}/loaded`  | `bool` | read-only |
+| `/extensions/NRG_interactivity_scene/shared.length`     | `int`  | read-only |
+| `/extensions/NRG_interactivity_scene/shared/{}/value`   | the entry's type | read-write |
+
+The `value` pointer of a shared value is the preferred way to read and write it: `pointer/get` and `pointer/set` carry the type in their `type` configuration, so one graph can work with shared values of any number of types. Writing a value of another type than the entry's activates the `err` flow of `pointer/set`.
 
 ## Interactivity operations
 
@@ -116,7 +120,7 @@ If the linked asset is not loaded yet, it is loaded first and the current asset 
 | **Input values**        | `T value`           | The new value |
 | **Output flow sockets** | `out`               | Activated after the write |
 
-`T` is the type given by the entry's `signature`. An invalid `shared` configuration has no default, so the graph is rejected, as with `variable/get` and `variable/set`.
+`T` is the type given by the entry's `signature`. `KHR_interactivity` considers two declarations equal when their operation, extension and input value sockets are the same, and rejects graphs with equal declarations. A graph can therefore declare `scene/getShared` for one type only; graphs that read shared values of several types **MUST** use the `value` pointers instead. An invalid `shared` configuration has no default, so the graph is rejected, as with `variable/get` and `variable/set`.
 
 ## Behavior without this extension
 

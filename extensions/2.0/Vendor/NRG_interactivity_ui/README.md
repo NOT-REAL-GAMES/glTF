@@ -141,6 +141,10 @@ A prompt is informative only. Reacting to the player is done with `event/onSelec
 
 Hosts **SHOULD** expose every request to platform accessibility services and **SHOULD NOT** rely on color alone to mark the selected or disabled option.
 
+### Omitted input values
+
+A declaration lists only the input value sockets a graph uses. An input value socket that is not declared behaves as follows: a string index (`text`, `prompt`, `text0` … `text3`), `speaker` and `action` are -1; `enabled0` … `enabled3` are true; `duration` and `timeout` mean no limit.
+
 ## Behavior without this extension
 
 A runtime that does not support this extension replaces these operations with no-ops, so no flow leaves them. Graphs that should remain usable elsewhere **SHOULD** test `/extensions/KHR_interactivity/asset/extensions/NRG_interactivity_ui/enabled` and take a default branch when it is not true.
